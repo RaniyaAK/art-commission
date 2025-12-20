@@ -1,32 +1,20 @@
 from rest_framework import serializers
-from django.contrib.auth.password_validation import validate_password
-from .models import User
+from .models import User, ArtistProfile
 
-class UserRegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(
-        write_only=True,
-        required=True,
-        validators=[validate_password]
-    )
-    password2 = serializers.CharField(write_only=True, required=True)
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'role', 'password', 'password2']
-
-    def validate(self, attrs):
-        if attrs['password'] != attrs['password2']:
-            raise serializers.ValidationError({
-                "password": "Passwords do not match"
-            })
-        return attrs
+        fields = ('username', 'email', 'password', 'role')
 
     def create(self, validated_data):
-        validated_data.pop('password2')
-        password = validated_data.pop('password')
-
-        user = User(**validated_data)
-        user.set_password(password)  # 🔐 hashes password properly
-        user.save()
-
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password'],
+            role=validated_data['role']
+        )
+        if user.role == 'artist':
+            ArtistProfile.objects.create(user=user)
         return user

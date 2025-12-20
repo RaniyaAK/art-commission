@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'accounts',
-    
+    'arts',
 ]
 
 REST_FRAMEWORK={
@@ -50,8 +50,14 @@ REST_FRAMEWORK={
 
 }
 
-AUTH_USER_MODEL = 'accounts.User'
+from datetime import timedelta
 
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+AUTH_USER_MODEL = 'accounts.User'
 
 
 MIDDLEWARE = [
